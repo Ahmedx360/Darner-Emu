@@ -151,6 +151,8 @@ $settings = @{
     # A frame's texture passes within 8 ms together; helpers woken at each submission's start (foxhound 0.2.0-pre.4,
     # from its PR #13); the layer's threads a frame waits for above normal priority (foxhound 0.2.0-pre.3). As `darner play`.
     DARNER_TEXSPK_PASS_MS = '8'; DARNER_PASSES_HOT = '1'; DARNER_HELPER_PRIORITY = '1'
+    # Avoid duplicate work when the frame's early texture pass overlaps its normal pass.
+    DARNER_TEX_PASS_CLAIM = '1'
     # Light without the title's ray tracing: an estimate of indirect light and of reflections
     DARNER_AMBIENT = '0.8'
     # Pixel programs keep the console's early depth test
