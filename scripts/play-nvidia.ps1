@@ -125,6 +125,8 @@ $settings = @{
     # and the prologue's cell, release, every pipeline warmed) with more frames over 50 ms, and the switch
     # fxceless/victory-fork #89 found characters' skin missing with on an RTX 5070 Laptop.
     DARNER_THIN = '1'; DARNER_JOIN_PARTS = '8'; DARNER_RELAY_COPY = '1'; DARNER_WIDE_BACK = '1'
+    # Mode 2 overlaps preparation and sending while retaining order-sensitive submissions on the line thread.
+    DARNER_SUBMIT_SPLIT = '2'
     DARNER_CARD_REHASH_RUNS = '1'; DARNER_JOIN_COPIES = '1'; DARNER_CARD_STEPS = '2'
     # USER TEST BUILD 2026-12-02: both default decal shaders are bound in the latest profile; keep their small tables in card memory instead of rereading host copies over the bus.
     DARNER_TABLE_COPY = '2'; DARNER_NARROW_BARRIERS = '1'
