@@ -153,6 +153,10 @@ $settings = @{
     DARNER_TEXSPK_PASS_MS = '8'; DARNER_PASSES_HOT = '1'; DARNER_HELPER_PRIORITY = '1'
     # Avoid duplicate work when the frame's early texture pass overlaps its normal pass.
     DARNER_TEX_PASS_CLAIM = '1'
+    # Index due textures so passes stop rescanning the full queue after the shared 8 ms budget is spent.
+    DARNER_DUE_INDEX = '1'
+    # Split the ahead heap-twin write-watch sweep into 2 MiB pieces to limit address-space lock hold time.
+    DARNER_TWIN_AHEAD_PIECE = '1'
     # Light without the title's ray tracing: an estimate of indirect light and of reflections
     DARNER_AMBIENT = '0.8'
     # Pixel programs keep the console's early depth test
