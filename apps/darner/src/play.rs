@@ -58,6 +58,8 @@ const SETTINGS: &[(&str, &str)] = &[
     ("DARNER_JOIN_PARTS", "8"),
     ("DARNER_RELAY", "2"),
     ("DARNER_RELAY_COPY", "1"),
+    // Mode 2 splits preparation from sending while keeping the order-sensitive cases on the line thread.
+    ("DARNER_SUBMIT_SPLIT", "2"),
     ("DARNER_WIDE_BACK", "1"),
     ("DARNER_CARD_REHASH_RUNS", "1"),
     ("DARNER_JOIN_COPIES", "1"),
