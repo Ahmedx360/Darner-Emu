@@ -47,23 +47,18 @@ fn fast_from(sets: &[(u32, u8, u8, u8)], from: u8) -> Vec<u32> {
     sets.iter().filter(|c| c.2 >= from && fast.contains(&c.0)).map(|c| c.0).collect()
 }
 
-/// The number of physical cores in the fastest class on a hybrid CPU.
-/// A homogeneous CPU returns None so callers retain their existing sizing policy.
-fn fast_physical_cores_from(sets: &[(u32, u8, u8, u8)]) -> Option<usize> {
-    let classes: Vec<(u32, u8)> = sets.iter().map(|s| (s.0, s.1)).collect();
-    let fast = fast_of(&classes);
-    if fast.is_empty() {
-        return None;
-    }
-    let mut cores: Vec<u8> = sets.iter().filter(|s| fast.contains(&s.0)).map(|s| s.3).collect();
+/// Number of distinct physical cores represented by the system's CPU sets.
+/// SMT siblings share a core index; P- and E-cores each contribute one worker.
+fn physical_cores_from(sets: &[(u32, u8, u8, u8)]) -> Option<usize> {
+    let mut cores: Vec<u8> = sets.iter().map(|s| s.3).collect();
     cores.sort_unstable();
     cores.dedup();
     (!cores.is_empty()).then_some(cores.len())
 }
 
-/// Number of physical P-cores (the fastest processor class), on hybrid CPUs only.
-pub(crate) fn fast_physical_cores() -> Option<usize> {
-    fast_physical_cores_from(&cpu_sets())
+/// Number of physical cores visible in processor group 0.
+pub(crate) fn physical_cores() -> Option<usize> {
+    physical_cores_from(&cpu_sets())
 }
 
 /// Group 0's last-level caches: the logical processors under each (a mask)
@@ -731,8 +726,8 @@ mod tests {
     }
 
     #[test]
-    fn hybrid_worker_count_uses_physical_fast_cores_only() {
-        // Four P-cores with SMT (eight CPU sets), plus four E-cores.
+    fn worker_count_uses_physical_cores_without_double_counting_smt() {
+        // Four P-cores with SMT (eight CPU sets), plus four single-threaded E-cores.
         let mut sets = Vec::new();
         for core in 0..4u8 {
             sets.push((u32::from(core * 2), 1, core * 2, core));
@@ -741,10 +736,10 @@ mod tests {
         for core in 4..8u8 {
             sets.push((u32::from(core * 2), 0, core * 2, core));
         }
-        assert_eq!(fast_physical_cores_from(&sets), Some(4));
-        // A homogeneous CPU keeps the old logical-processor sizing policy.
-        assert_eq!(fast_physical_cores_from(&sets[..8].iter().map(|s| (s.0, 1, s.2, s.3)).collect::<Vec<_>>()), None);
-        assert_eq!(fast_physical_cores_from(&[]), None);
+        assert_eq!(physical_cores_from(&sets), Some(8));
+        // Four P-cores with SMT are four physical cores, not eight workers.
+        assert_eq!(physical_cores_from(&sets[..8]), Some(4));
+        assert_eq!(physical_cores_from(&[]), None);
     }
 
     #[test]
