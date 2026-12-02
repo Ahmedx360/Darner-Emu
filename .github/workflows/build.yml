@@ -3,7 +3,7 @@ name: Build Darner
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/pre-game-preparation]
   workflow_dispatch:
 
 permissions:
