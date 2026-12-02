@@ -519,9 +519,10 @@ only to test a problem, and change it back if nothing improves.
 
 ## GPU-saturation test profile
 
-The `feature/gpu-saturation-optimizations` branch tests two changes aimed at scenes where the GPU and submission path are both saturated:
+The `feature/gpu-saturation-optimizations` branch tests three changes aimed at scenes where the GPU and submission path are both saturated:
 
 - `DARNER_INDIRECT_BATCH=3` keeps indirect-argument clamp batches open across more draws and title waits when the tracked argument ranges have not been written. This may cut redundant clamp dispatches, but is experimental; set it back to `2` in F1 > ADVANCED > INDIRECT BATCH if geometry becomes stale or disappears.
+- `DARNER_SUBMIT_SPLIT=2` prepares the next submission while another is being sent. Unlike mode 1, mode 2 keeps order-sensitive submissions on the line thread; it requires the existing relay stage 2 and submission-owned send buffers.
 - `DARNER_AHEAD_ADMIT=1` with a 5% wait threshold, an 8 MB in-flight limit and a 33 ms spacing limits the dedicated texture-copy queue when submissions are waiting on the GPU. Textures may arrive later, but copy uploads should contend less with rendering.
 
 For a meaningful uncapped performance test, set F1 > PICTURE > FRAME RATE CAP to **NONE (1000)**. A saved 30 FPS cap does not explain dips below 30, but it hides gains above 30 and makes the run harder to compare. Keep the resolution, quality preset and route identical between tests.
