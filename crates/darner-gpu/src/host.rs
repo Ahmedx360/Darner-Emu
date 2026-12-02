@@ -14752,8 +14752,7 @@ pub(crate) fn refresh_spans(list: &HostList, out: &mut Vec<(usize, usize)>) -> b
 
 /// Whether a refresh is looked at as it is put among a submission's pending
 /// ones, and left out if the journal says it copies nothing
-/// (`DARNER_REFRESH_ADD_SIFT=1`; off by default: it waits for the flush,
-/// which looks at it there, among thousands).
+/// (`DARNER_REFRESH_ADD_SIFT=0` disables it; on by default).
 ///
 /// Why it is the same answer as at the flush: with the light refreshes on
 /// and the submission's one asking standing ([`crate::watch::is_kept`]),
@@ -14777,7 +14776,7 @@ pub(crate) fn add_sift_on() -> bool {
 fn add_sift() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("DARNER_REFRESH_ADD_SIFT").is_some_and(|v| v == "1")
+        let on = std::env::var_os("DARNER_REFRESH_ADD_SIFT").is_none_or(|v| v != "0")
             && crate::watch::light()
             && !crate::shadow::new_batch();
         if on {
