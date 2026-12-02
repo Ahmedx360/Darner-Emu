@@ -125,6 +125,10 @@ const SETTINGS: &[(&str, &str)] = &[
     ("DARNER_TEXSPK_PASS_MS", "8"),
     // Do not let overlapping early/normal texture passes digest and stage the same slot twice.
     ("DARNER_TEX_PASS_CLAIM", "1"),
+    // Bucket queued textures by due frame; after the shared pass budget, later passes skip queue snapshots.
+    ("DARNER_DUE_INDEX", "1"),
+    // Split the ahead heap-twin write-watch sweep into 2 MiB pieces to limit address-space lock hold time.
+    ("DARNER_TWIN_AHEAD_PIECE", "1"),
     ("DARNER_PASSES_HOT", "1"),
     // The layer's threads a frame waits for, above normal priority (foxhound: cutscene worst second 74.8 -> 63.8 ms)
     ("DARNER_HELPER_PRIORITY", "1"),
