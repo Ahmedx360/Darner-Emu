@@ -493,10 +493,10 @@ fn back_list(kind: u32) -> This {
 }
 
 fn start() {
-    // On hybrid CPUs, size translation workers to physical P-cores: SMT siblings
-    // are not independent cores, and the title plus submission thread need CPU time too.
-    // Homogeneous CPUs retain the established half-logical-processor policy.
-    let default_threads = crate::cores::fast_physical_cores()
+    // Use one translator per physical core, including E-cores: list translation is
+    // highly parallel, while counting SMT siblings as separate cores oversubscribes
+    // the same execution resources. Cap the pool so the title and submitter retain CPU.
+    let default_threads = crate::cores::physical_cores()
         .map(|n| n.clamp(2, 8))
         .unwrap_or_else(|| {
             std::thread::available_parallelism()
