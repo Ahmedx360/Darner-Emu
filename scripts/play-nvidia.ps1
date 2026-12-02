@@ -130,8 +130,11 @@ $settings = @{
     DARNER_TABLE_COPY = '2'; DARNER_NARROW_BARRIERS = '1'
     # Not DARNER_CARD_AWAKE (a compute job kept running between submissions): slower in the game, 17.4 fps against
     # 19.0 on an RTX 4070 Ti SUPER, and it held a menu back (#771). -More @{DARNER_CARD_AWAKE='1'} turns it on.
-    DARNER_CARD_BUFFERS_MIN_KB = '64'; DARNER_INDIRECT_WINDOW = '1'; DARNER_INDIRECT_BATCH = '2'
-    DARNER_UPLOAD_AHEAD = '1'; DARNER_SHOW_AFTER = '1'; DARNER_MAP_THREADS = '1'
+    DARNER_CARD_BUFFERS_MIN_KB = '64'; DARNER_INDIRECT_WINDOW = '1'; DARNER_INDIRECT_BATCH = '3'
+    # Let tracked argument batches span draws/waits; use -More @{DARNER_INDIRECT_BATCH='2'} to fall back.
+    DARNER_UPLOAD_AHEAD = '1'; DARNER_AHEAD_ADMIT = '1'; DARNER_AHEAD_ADMIT_WAIT_PCT = '5'
+    DARNER_AHEAD_ADMIT_MB = '8'; DARNER_AHEAD_ADMIT_GAP_MS = '33'
+    DARNER_SHOW_AFTER = '1'; DARNER_MAP_THREADS = '1'
     # Shader writes into big write-combined copies stay on the card (-5 ms a frame)
     DARNER_WC_NO_BACK = '1'; DARNER_WC_NO_BACK_MIN_KB = '1024'
     # The title's page-mapping copies kept without Windows views (no cutscene freezes at scene cuts)
