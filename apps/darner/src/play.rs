@@ -123,6 +123,8 @@ const SETTINGS: &[(&str, &str)] = &[
     // A frame's texture passes within 8 ms together; helpers woken at each submission's start
     // (foxhound 0.2.0-pre.4, from its PR #13; its launcher sets 8 and 1)
     ("DARNER_TEXSPK_PASS_MS", "8"),
+    // Do not let overlapping early/normal texture passes digest and stage the same slot twice.
+    ("DARNER_TEX_PASS_CLAIM", "1"),
     ("DARNER_PASSES_HOT", "1"),
     // The layer's threads a frame waits for, above normal priority (foxhound: cutscene worst second 74.8 -> 63.8 ms)
     ("DARNER_HELPER_PRIORITY", "1"),
