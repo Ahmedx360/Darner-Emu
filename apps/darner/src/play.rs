@@ -71,8 +71,14 @@ const SETTINGS: &[(&str, &str)] = &[
     // held a menu back (#771). `--set DARNER_CARD_AWAKE=1` turns it on.
     ("DARNER_CARD_BUFFERS_MIN_KB", "64"),
     ("DARNER_INDIRECT_WINDOW", "1"),
-    ("DARNER_INDIRECT_BATCH", "2"),
+    // Stage 3 keeps indirect clamp batches open across draws and title waits when tracked argument ranges stay untouched.
+    ("DARNER_INDIRECT_BATCH", "3"),
     ("DARNER_UPLOAD_AHEAD", "1"),
+    // Throttle the dedicated texture COPY queue when the submitting thread is measurably waiting on the GPU.
+    ("DARNER_AHEAD_ADMIT", "1"),
+    ("DARNER_AHEAD_ADMIT_WAIT_PCT", "5"),
+    ("DARNER_AHEAD_ADMIT_MB", "8"),
+    ("DARNER_AHEAD_ADMIT_GAP_MS", "33"),
     ("DARNER_SHOW_AFTER", "1"),
     // a slot written with another texture shows what it showed until the new one's upload has
     // run, not the neutral stand-in (discussion #4669, PR #4602); cam-city60: stand-in shown
