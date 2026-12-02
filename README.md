@@ -517,6 +517,25 @@ only to test a problem, and change it back if nothing improves.
 - **Odd colors in reflections**: turn REFLECTION ESTIMATE off.
 - **Picture broken after an update**: TOOLS > CLEAR SHADER CACHE, then RESET ALL TO PLAY DEFAULTS if it is still broken.
 
+## Exhaustive pre-game preparation
+
+For the most complete offline preparation, run this from a terminal in the folder containing `darner.exe`:
+
+```powershell
+.\darner.exe prepare
+```
+
+This does more than the normal incremental preload:
+
+1. Scans the configured title folders and translates every shader container it can find.
+2. Builds every pipeline recorded by earlier gameplay runs, not only the subset used most recently.
+3. Stores the loading-critical and slow pipelines in Darner's host pipeline library for the next launch.
+4. Keeps completed shader translations and pipeline warm-up progress in the cache, so an interrupted preparation can continue later.
+
+The first run must discover the title's pipeline combinations during gameplay. Darner records these by default in its normal play configuration; after you have reached the game and closed it, run `darner.exe prepare` again to warm the recorded set. A fresh install cannot know every runtime-created pipeline before the title has created it at least once.
+
+This exhaustive pass can take a long time and uses CPU and RAM while it runs. Use `--jobs N` to limit concurrent work, for example `darner.exe prepare --jobs 8`. It does not upload every game texture or reserve all VRAM: texture contents and many resource lifetimes are dynamic, and doing so would be unsafe on cards with limited memory. The actual game's memory and texture work remains runtime work.
+
 ## Every DARNER_ setting
 
 Everything the F1 menu changes, and much more, is a setting named `DARNER_...`. This
