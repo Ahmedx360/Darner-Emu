@@ -465,6 +465,18 @@ enum Command {
         #[arg(long)]
         all: bool,
     },
+    /// Exhaustive pre-game preparation: translate every shader in the title's
+    /// files, build every known host pipeline (not just those used in earlier
+    /// runs), then store the loading/slow pipelines in the host pipeline
+    /// library. This can take a long time and use substantial CPU and RAM.
+    #[cfg(windows)]
+    Prepare {
+        /// The title's folder (default: the configured game folder).
+        paths: Vec<PathBuf>,
+        /// Threads and processes for each step (default: each step's own).
+        #[arg(long)]
+        jobs: Option<usize>,
+    },
     /// Delete the shaders and pipelines made so far from the cache (the F1
     /// menu's "CLEAR SHADER CACHE" has the launcher do this before the title
     /// starts again). The translated title, settings, saves and logs stay;
@@ -673,7 +685,7 @@ fn main() -> Result<()> {
     // and standalone shaders/warm/preload clear stale translator artifacts and
     // stamp `translator.txt` so the next `darner play` keeps what they built.
     #[cfg(windows)]
-    if matches!(cli.command, Command::Shaders { .. } | Command::Warm { .. } | Command::Preload { .. }) {
+    if matches!(cli.command, Command::Shaders { .. } | Command::Warm { .. } | Command::Preload { .. } | Command::Prepare { .. }) {
         let named_cache = std::env::var_os("DARNER_CACHE_DIR").is_some();
         play::apply_defaults();
         if !matches!(cli.command, Command::Warm { these: Some(_), .. }) {
@@ -749,6 +761,21 @@ fn main() -> Result<()> {
                 }
             );
             warm::run(jobs, None, false, used, None)?;
+            warm::into_library(jobs)
+        }
+        #[cfg(windows)]
+        Command::Prepare { paths, jobs } => {
+            // Unlike the incremental preload, this deliberately ignores the
+            // earlier-run usage list: prepare every known pipeline so a new
+            // area of the game is less likely to trigger a first-use compile.
+            let jobs = jobs
+                .or_else(|| std::env::var("DARNER_PRELOAD_JOBS").ok()?.trim().parse().ok())
+                .filter(|&n| n > 0);
+            println!("PRE-GAME PREPARATION: exhaustive shader and pipeline pass.");
+            println!("This can take a long time. Progress is kept if it is interrupted.");
+            translate::precompile(paths, jobs)?;
+            println!("Pipeline warm-up: every known pipeline (exhaustive mode).");
+            warm::run(jobs, None, false, false, None)?;
             warm::into_library(jobs)
         }
         #[cfg(windows)]
