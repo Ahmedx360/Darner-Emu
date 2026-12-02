@@ -193,6 +193,12 @@ fn tick() {
             None => Use::NoSlot,
             Some(s) if s.used => Use::Used,
             Some(s) if s.idle() => Use::Idle,
+            // Without shader sampled marks, a non-idle slot may still be
+            // sampled through a bindless index that the CPU cannot observe.
+            // Treat that use as live rather than risk moving a visible
+            // texture to system memory. Slotless and positively idle
+            // textures remain eligible for parking.
+            Some(_) if !darner_shader::emit::sampled_marks_on() => Use::Used,
             Some(_) => Use::Unknown,
         }
     };
