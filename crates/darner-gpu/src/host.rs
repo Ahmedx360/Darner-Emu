@@ -14780,7 +14780,7 @@ fn add_sift() -> bool {
             && crate::watch::light()
             && !crate::shadow::new_batch();
         if on {
-            tracing::info!("refreshes known to copy nothing left out as they are put among the pending (DARNER_REFRESH_ADD_SIFT=1)");
+            tracing::info!("refreshes known to copy nothing left out as they are put among the pending (DARNER_REFRESH_ADD_SIFT on; =0 disables)");
         }
         on
     })
