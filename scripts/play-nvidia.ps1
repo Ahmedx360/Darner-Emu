@@ -126,6 +126,8 @@ $settings = @{
     # fxceless/victory-fork #89 found characters' skin missing with on an RTX 5070 Laptop.
     DARNER_THIN = '1'; DARNER_JOIN_PARTS = '8'; DARNER_RELAY_COPY = '1'; DARNER_WIDE_BACK = '1'
     DARNER_CARD_REHASH_RUNS = '1'; DARNER_JOIN_COPIES = '1'; DARNER_CARD_STEPS = '2'
+    # USER TEST BUILD 2026-12-02: both default decal shaders are bound in the latest profile; keep their small tables in card memory instead of rereading host copies over the bus.
+    DARNER_TABLE_COPY = '2'; DARNER_NARROW_BARRIERS = '1'
     # Not DARNER_CARD_AWAKE (a compute job kept running between submissions): slower in the game, 17.4 fps against
     # 19.0 on an RTX 4070 Ti SUPER, and it held a menu back (#771). -More @{DARNER_CARD_AWAKE='1'} turns it on.
     DARNER_CARD_BUFFERS_MIN_KB = '64'; DARNER_INDIRECT_WINDOW = '1'; DARNER_INDIRECT_BATCH = '2'

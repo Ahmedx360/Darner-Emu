@@ -62,6 +62,10 @@ const SETTINGS: &[(&str, &str)] = &[
     ("DARNER_CARD_REHASH_RUNS", "1"),
     ("DARNER_JOIN_COPIES", "1"),
     ("DARNER_CARD_STEPS", "2"),
+    // USER TEST BUILD 2026-12-02: both default decal shaders are bound in the latest profile; keep their small tables in card memory instead of rereading host copies over the bus.
+    ("DARNER_TABLE_COPY", "2"),
+    // Narrow resource and synchronization barriers to avoid unnecessary global GPU waits.
+    ("DARNER_NARROW_BARRIERS", "1"),
     // Not DARNER_CARD_AWAKE (a compute job kept running between the submissions): measured in
     // the game it was slower, 17.4 frames a second against 19.0 on an RTX 4070 Ti SUPER, and it
     // held a menu back (#771). `--set DARNER_CARD_AWAKE=1` turns it on.
