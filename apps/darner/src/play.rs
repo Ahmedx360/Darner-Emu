@@ -90,7 +90,12 @@ const SETTINGS: &[(&str, &str)] = &[
     // that hold something take memory, and the CPU writes them in place. Downtown fly-through,
     // RTX 5070, 2026-12-01: commit 29.4-29.6 GB against 33.3 GB, same fps and card time.
     // USER TEST BUILD 2026-12-01: the texture park on (no small copies).
-    ("DARNER_TEX_PARK", "1"),
+    // Dynamically move long-unused whole textures to system memory when VRAM
+    // pressure rises. Mode 2 also restores them when they are requested again.
+    ("DARNER_TEX_PARK", "2"),
+    // Reserve 20% of the DXGI budget for render targets, frame-generation
+    // surfaces and other allocations that arrive after world textures.
+    ("DARNER_TEX_PARK_PERCENT", "80"),
     // While a slot waits for its texture it shows a tiny copy of that very texture, not the
     // gray stand-in and not another texture: leaves are drawn with the texture's alpha, and
     // either made trees blink or turn white for a frame (about 200,000 such slots in a
