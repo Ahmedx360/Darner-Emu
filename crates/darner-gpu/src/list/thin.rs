@@ -493,11 +493,16 @@ fn back_list(kind: u32) -> This {
 }
 
 fn start() {
-    // Cap default workers at half the logical processors (2..=8) so 8-vCPU
-    // machines are not oversubscribed while 16+-vCPU rigs keep 8 workers.
-    let default_threads = std::thread::available_parallelism()
-        .map(|n| (n.get() / 2).clamp(2, 8))
-        .unwrap_or(4);
+    // On hybrid CPUs, size translation workers to physical P-cores: SMT siblings
+    // are not independent cores, and the title plus submission thread need CPU time too.
+    // Homogeneous CPUs retain the established half-logical-processor policy.
+    let default_threads = crate::cores::fast_physical_cores()
+        .map(|n| n.clamp(2, 8))
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism()
+                .map(|n| (n.get() / 2).clamp(2, 8))
+                .unwrap_or(4)
+        });
     let threads = std::env::var("DARNER_THIN_THREADS")
         .ok()
         .and_then(|v| v.trim().parse().ok())
