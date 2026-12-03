@@ -141,9 +141,8 @@ $settings = @{
     DARNER_WC_NO_BACK = '1'; DARNER_WC_NO_BACK_MIN_KB = '1024'
     # The title's page-mapping copies kept without Windows views (no cutscene freezes at scene cuts)
     DARNER_SOFT_VIEWS = 'copies'
-    # Diagnostic only: measure pixel shader invocations and rasterized primitives by pipeline.
-    # Do not compare FPS from this run directly with normal builds.
-    DARNER_CARD_METER_PIXELS = '1'
+    # Production benchmark: disable per-list timestamp queries and profiling overhead.
+    DARNER_CARD_METER = '0'
     # Textures: pool with no blocks made ahead, 24 ms a pass with catch-up, levels not on demand (as play mode, #205)
     DARNER_TEXTURE_POOL = '1'; DARNER_RIPE_BLOCKS = '0'; DARNER_TEXTURE_NO_WAIT = '1'; DARNER_TEXTURE_CATCHUP = '1'
     DARNER_TEXTURE_STAGE_MS = '24'; DARNER_LEVELS_ON_DEMAND = '0'
@@ -163,8 +162,8 @@ $settings = @{
     DARNER_TEX_PASS_CLAIM = '1'
     # Index due textures so passes stop rescanning the full queue after the shared 8 ms budget is spent.
     DARNER_DUE_INDEX = '1'
-    # Split the ahead heap-twin write-watch sweep into 2 MiB pieces to limit address-space lock hold time.
-    DARNER_TWIN_AHEAD_PIECE = '1'
+    # Batch the ahead heap-twin write-watch sweep into 8 MiB pieces: fewer kernel queries on lower-core CPUs.
+    DARNER_TWIN_AHEAD_PIECE = '4'
     # Light without the title's ray tracing: an estimate of indirect light and of reflections
     DARNER_AMBIENT = '0.8'
     # Pixel programs keep the console's early depth test
