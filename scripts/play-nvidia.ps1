@@ -141,9 +141,6 @@ $settings = @{
     DARNER_WC_NO_BACK = '1'; DARNER_WC_NO_BACK_MIN_KB = '1024'
     # The title's page-mapping copies kept without Windows views (no cutscene freezes at scene cuts)
     DARNER_SOFT_VIEWS = 'copies'
-    # Pack texture allocations into close-fitting holes before opening more 64 MiB blocks.
-    # RTX 5050 gameplay logs showed 435-779 MB free but stranded inside partially used texture blocks.
-    DARNER_TEX_COMPACT = '1'
     # Diagnostic only: measure pixel shader invocations and rasterized primitives by pipeline.
     # Do not compare FPS from this run directly with normal builds.
     DARNER_CARD_METER_PIXELS = '1'
