@@ -238,6 +238,9 @@ const SETTINGS: &[(&str, &str)] = &[
     // title's material heap ran out).
     ("DARNER_HEAP_TWIN", "1"),
     ("DARNER_CBV_ALIGN", "1"),
+    // Temporary profiling build: report the slowest translated GPU pipelines every 600 frames.
+    // This adds timestamp queries at pipeline changes, so do not use its FPS as a performance result.
+    ("DARNER_CARD_METER_PIPELINES", "1"),
     ("DARNER_WRITE_SITES", "auto"),
     ("DARNER_ALIAS_SHARE", "1"),
     // The rest of the Scarlett tree's defaults, the build the player played (2026-12-02): split
