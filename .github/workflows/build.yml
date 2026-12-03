@@ -1,6 +1,6 @@
 
 name: Build Darner
-# Build the heap-twin dirty-part query without the per-sync epoch-vector allocation.
+# Rebuild the heap-twin shared-epoch dirty-part fast path.
 
 on:
   push:
