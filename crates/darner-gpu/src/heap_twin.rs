@@ -499,11 +499,10 @@ fn sync_run(t: &Twin, from: usize, to: usize, since: u64) -> Option<u64> {
         return None;
     };
     // Of each page, the 4 KiB parts written since (the kernel's unit).
-    // Preserve the original epoch semantics: every page is tested against
-    // the sync's `since`, not its individual latest-write epoch. A page may
-    // have older dirty 4 KiB parts that still need copying from this sync.
-    let asking_pages: Vec<(usize, u64)> = pages.iter().map(|&(p, _)| (p, since)).collect();
-    let parts = crate::watch::parts_written(&asking_pages);
+    // Every page is tested against this sync's shared `since` epoch, not
+    // its individual latest-write epoch. The specialized query preserves
+    // that rule without allocating a second page/epoch vector.
+    let parts = crate::watch::parts_written_after(&pages, since);
     STATS[4].fetch_add(asking.elapsed().as_micros() as u64, Relaxed);
     let mut copied = 0u64;
     for_each_copy_run(&pages, &parts, from, to, |a, b| {
