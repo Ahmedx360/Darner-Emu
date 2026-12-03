@@ -1,10 +1,9 @@
-
 name: Build Darner
-# Test parallel heap-twin ahead synchronization.
+# GPU timing build for identifying the dominant translated GPU workloads.
 
 on:
   push:
-    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching, experiment/heap-twin-copy-fastpath, experiment/heap-twin-parts-noalloc, experiment/heap-twin-parallel-ahead, experiment/trim-detile-scratch-under-vram-pressure, experiment/relieve-submission-flight-stalls]
+    branches: [experiment/gpu-hot-shader-profile]
   workflow_dispatch:
 
 permissions:
@@ -24,11 +23,11 @@ jobs:
       - name: Install Windows target
         run: rustup target add x86_64-pc-windows-msvc
 
-      - name: Build Darner
-        run: cargo build --release --locked -p darner --target x86_64-pc-windows-msvc
+      - name: Build Darner with GPU diagnostics
+        run: cargo build --profile diag --locked -p darner --features diagnostics --target x86_64-pc-windows-msvc
 
-      - name: Upload executable
+      - name: Upload GPU timing executable
         uses: actions/upload-artifact@v4
         with:
-          name: Darner-Windows-x64
-          path: target/x86_64-pc-windows-msvc/release/darner.exe
+          name: Darner-Windows-x64-GPU-Timing
+          path: target/x86_64-pc-windows-msvc/diag/darner.exe
