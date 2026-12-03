@@ -4,7 +4,7 @@ name: Build Darner
 
 on:
   push:
-    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching, experiment/heap-twin-copy-fastpath, experiment/heap-twin-parts-noalloc, experiment/heap-twin-parallel-ahead, experiment/trim-detile-scratch-under-vram-pressure, experiment/relieve-submission-flight-stalls]
+    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching, experiment/heap-twin-copy-fastpath, experiment/heap-twin-parts-noalloc, experiment/heap-twin-parallel-ahead, experiment/trim-detile-scratch-under-vram-pressure, experiment/relieve-submission-flight-stalls, experiment/ask-line-submission-prep]
   workflow_dispatch:
 
 permissions:
