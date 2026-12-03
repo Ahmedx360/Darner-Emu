@@ -61,6 +61,8 @@ const SETTINGS: &[(&str, &str)] = &[
     // If a later list waits for earlier GPU flights, send the independent prefix first.
     // This prevents the card draining its 256-list flight window while the submitter waits.
     ("DARNER_SEND_FREE_FIRST", "1"),
+    // Ask ahead for queued submissions on a helper thread, reducing write-watch work on the submit critical path.
+    ("DARNER_ASK_LINE", "1"),
     // Mode 2 splits preparation from sending while keeping the order-sensitive cases on the line thread.
     ("DARNER_SUBMIT_SPLIT", "2"),
     ("DARNER_WIDE_BACK", "1"),
