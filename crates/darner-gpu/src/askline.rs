@@ -50,16 +50,17 @@ use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::{Condvar, Mutex};
 
-/// `DARNER_ASK_LINE=1`: ask ahead for the submissions in the line. Not with
-/// `DARNER_SUBMIT_PIPE` or `DARNER_ASK_FIRST`, which move the same asking
-/// elsewhere.
+/// Ask ahead for submissions waiting in the line (enabled by default on
+/// this experiment branch; `DARNER_ASK_LINE=0` restores the old behaviour).
+/// Not with `DARNER_SUBMIT_PIPE` or `DARNER_ASK_FIRST`, which move the same
+/// asking elsewhere.
 pub(crate) fn on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let asked = std::env::var_os("DARNER_ASK_LINE").is_some_and(|v| v == "1");
+        let asked = std::env::var_os("DARNER_ASK_LINE").is_none_or(|v| v != "0");
         let on = asked && !crate::host::watch_pipe::on() && !crate::watch::first() && crate::watch::once();
         if asked {
-            tracing::info!(on, "write-watch askings made ahead for the submissions in the line (DARNER_ASK_LINE=1; not with DARNER_SUBMIT_PIPE or DARNER_ASK_FIRST)");
+            tracing::info!(on, "write-watch askings made ahead for the submissions in the line (DARNER_ASK_LINE; =0 disables; not with DARNER_SUBMIT_PIPE or DARNER_ASK_FIRST)");
         }
         on
     })
