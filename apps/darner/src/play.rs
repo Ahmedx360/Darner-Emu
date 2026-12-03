@@ -244,6 +244,9 @@ const SETTINGS: &[(&str, &str)] = &[
     // Temporary profiling build: report the slowest translated GPU pipelines every 600 frames.
     // This adds timestamp queries at pipeline changes; do not use its FPS as a performance result.
     ("DARNER_CARD_METER_PIPELINES", "1"),
+    // One diagnostic run: count pixel shader invocations and rasterized primitives per hot pipeline.
+    // This adds pipeline-statistics queries; do not compare its FPS directly with normal builds.
+    ("DARNER_CARD_METER_PIXELS", "1"),
     ("DARNER_WRITE_SITES", "auto"),
     ("DARNER_ALIAS_SHARE", "1"),
     // The rest of the Scarlett tree's defaults, the build the player played (2026-12-02): split
