@@ -111,9 +111,11 @@ unsafe impl Sync for Twin {}
 /// whole heap at once took about a millisecond, measured by the change's
 /// author on an RTX 5080 / i9-13900K).
 const CHUNK: usize = 2 << 20;
-/// Chunks one piece of a sync holds at most (32 MiB): the pieces go to
+/// Chunks one piece of a sync holds at most (2 MiB): the pieces go to
 /// threads of ours, each asked of the kernel and copied up on its own.
-const PIECE: usize = 4;
+/// Keep each write-watch query to one chunk to reduce address-space lock
+/// hold time while the title and the submission thread are active.
+const PIECE: usize = 1;
 
 static TWIN: OnceLock<Twin> = OnceLock::new();
 /// The twin's `[start, end)` for the quick look on hot paths (end 0: none).
