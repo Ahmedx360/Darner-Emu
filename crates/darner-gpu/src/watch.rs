@@ -95,6 +95,18 @@ pub(crate) fn parts_written(pages: &[(usize, u64)]) -> Vec<u16> {
     pages.iter().map(|&(page, taken)| j.parts_since(page, taken)).collect()
 }
 
+/// The parts of each page written after one shared asking. Used by the heap
+/// twin: every page in a sync is compared with the sync's common `since`
+/// epoch, not that page's individual last-write epoch. This avoids building
+/// a temporary vector of identical epochs for every page.
+pub(crate) fn parts_written_after(pages: &[(usize, u64)], since: u64) -> Vec<u16> {
+    if pages.is_empty() {
+        return Vec::new();
+    }
+    let j = journal();
+    pages.iter().map(|&(page, _)| j.parts_since(page, since)).collect()
+}
+
 /// Consecutive written 4 KiB parts within one 64 KiB page, in address order.
 pub(crate) fn part_runs(parts: u16) -> impl Iterator<Item = (usize, usize)> {
     // Widen so clearing a run ending at bit 16 is an ordinary shift.
