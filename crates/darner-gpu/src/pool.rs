@@ -48,6 +48,14 @@ static BUFFER_SPARES: AtomicUsize = AtomicUsize::new(SPARE);
 /// [`SPARE_KEPT`] below 85 % ([`crate::host::keep_freed`]), else [`SPARE`].
 /// Asked once a second.
 pub(crate) fn room(memory: Option<[u64; 4]>) {
+    // Detile targets are idle device-local scratch buffers. Unlike the pools
+    // below, they are not part of the ordinary room sweep; release them when
+    // the texture queue cannot admit another upload. Live targets are held by
+    // their staging resources and are not in SPARE_LINEAR.
+    if !crate::resource::room(memory) {
+        crate::texture::trim_spare_linear();
+    }
+
     let pressure = crate::residency::pressured();
     let host_low = crate::residency::host_room_low();
     let limit = if host_low { SPARE } else { spares(memory, crate::host::keep_freed() && !pressure) };
