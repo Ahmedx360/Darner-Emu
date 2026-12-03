@@ -1,9 +1,10 @@
 
 name: Build Darner
+# Rebuild the corrected heap-twin epoch-preserving fast path.
 
 on:
   push:
-    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching]
+    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching, experiment/heap-twin-copy-fastpath]
   workflow_dispatch:
 
 permissions:
