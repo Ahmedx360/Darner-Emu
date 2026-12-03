@@ -1,10 +1,10 @@
 
 name: Build Darner
-# Rebuild the corrected heap-twin epoch-preserving fast path.
+# Build the heap-twin dirty-part query without the per-sync epoch-vector allocation.
 
 on:
   push:
-    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching, experiment/heap-twin-copy-fastpath]
+    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching, experiment/heap-twin-copy-fastpath, experiment/heap-twin-parts-noalloc]
   workflow_dispatch:
 
 permissions:
