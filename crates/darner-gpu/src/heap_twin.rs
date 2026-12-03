@@ -113,7 +113,7 @@ unsafe impl Sync for Twin {}
 const CHUNK: usize = 2 << 20;
 /// Chunks one piece of a sync holds at most (32 MiB): the pieces go to
 /// threads of ours, each asked of the kernel and copied up on its own.
-const PIECE: usize = 16;
+const PIECE: usize = 4;
 
 static TWIN: OnceLock<Twin> = OnceLock::new();
 /// The twin's `[start, end)` for the quick look on hot paths (end 0: none).
@@ -339,7 +339,7 @@ fn ahead() {
                 let started = std::time::Instant::now();
                 let all = {
                     let _one = SYNC_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                    sync_all(false)
+                    sync_all(true)
                 };
                 STATS[8].fetch_add(1, Relaxed);
                 STATS[9].fetch_add(started.elapsed().as_micros() as u64, Relaxed);

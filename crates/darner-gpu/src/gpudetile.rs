@@ -32,16 +32,18 @@ use std::sync::OnceLock;
 use darner_formats::texture::Layout;
 use windows::Win32::Graphics::Direct3D12::*;
 
-/// `DARNER_GPU_DETILE`: 0 (unset) off; 1 on; `alt` twenty seconds with,
+/// `DARNER_GPU_DETILE`: 0 off; 1 (or unset) on; `alt` twenty seconds with,
 /// twenty without, in turn, each change said in the log. Asked when a
 /// texture's staging is made: a texture keeps the way it was made with.
+/// On by default: offloads texture detiling to the GPU, freeing the
+/// submitting thread's time for the work only it can do.
 pub(crate) fn on() -> bool {
     /// 0 off, 1 on, 2 in turn.
     static MODE: OnceLock<u8> = OnceLock::new();
     match *MODE.get_or_init(|| match std::env::var("DARNER_GPU_DETILE").as_deref() {
-        Ok("1") => 1,
+        Ok("0") => 0,
         Ok("alt") => 2,
-        _ => 0,
+        _ => 1,
     }) {
         0 => false,
         1 => true,

@@ -1,10 +1,10 @@
 
 name: Build Darner
-# Rebuild the heap-twin shared-epoch dirty-part fast path.
+# Test parallel heap-twin ahead synchronization.
 
 on:
   push:
-    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching, experiment/heap-twin-copy-fastpath, experiment/heap-twin-parts-noalloc]
+    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots, experiment/laptop-writewatch-batching, experiment/heap-twin-copy-fastpath, experiment/heap-twin-parts-noalloc, experiment/heap-twin-parallel-ahead]
   workflow_dispatch:
 
 permissions:
