@@ -3,7 +3,7 @@ name: Build Darner
 
 on:
   push:
-    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction]
+    branches: [main, feature/pre-game-preparation, feature/gpu-saturation-optimizations, experiment/texture-pool-compaction, experiment/gpu-pixel-hotspots]
   workflow_dispatch:
 
 permissions:
