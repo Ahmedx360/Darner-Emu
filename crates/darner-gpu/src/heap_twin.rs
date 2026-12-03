@@ -445,26 +445,48 @@ fn sync_one(t: &Twin, parallel: bool) -> bool {
     advance(&mut after, &pieces, &done)
 }
 
-/// The byte ranges to copy for written `pages` (64 KiB page numbers, each
-/// with its written 4 KiB parts in `parts`, a bit each), joined where they
-/// follow one another and cut to `[from, to)`.
-fn copy_runs(pages: &[usize], parts: &[u16], from: usize, to: usize) -> Vec<(usize, usize)> {
+/// Visits the joined byte ranges for written 4 KiB parts without building
+/// an intermediate vector. Adjacent parts are coalesced, including across
+/// 64 KiB page boundaries, exactly as in the previous copy_runs path.
+fn for_each_copy_run(
+    pages: &[(usize, u64)],
+    parts: &[u16],
+    from: usize,
+    to: usize,
+    mut copy: impl FnMut(usize, usize),
+) {
     let page = crate::watch::PAGE;
     let part = page / 16;
-    let mut runs: Vec<(usize, usize)> = Vec::new();
-    for (&p, &mask) in pages.iter().zip(parts) {
-        for k in (0..16).filter(|k| mask >> k & 1 != 0) {
-            let at = p * page + k * part;
-            match runs.last_mut() {
-                Some((_, e)) if *e == at => *e = at + part,
-                _ => runs.push((at, at + part)),
+    let mut pending: Option<(usize, usize)> = None;
+
+    let mut flush = |pending: &mut Option<(usize, usize)>| {
+        if let Some((a, b)) = pending.take() {
+            if b > a {
+                copy(a, b);
+            }
+        }
+    };
+
+    for (&(p, _), &mask) in pages.iter().zip(parts) {
+        for (first, end) in crate::watch::part_runs(mask) {
+            let a = (p * page + first * part).max(from);
+            let b = (p * page + end * part).min(to);
+            if b <= a {
+                continue;
+            }
+            match pending {
+                Some((_, previous_end)) if previous_end == a => {
+                    pending.as_mut().unwrap().1 = b;
+                }
+                Some(_) => {
+                    flush(&mut pending);
+                    pending = Some((a, b));
+                }
+                None => pending = Some((a, b)),
             }
         }
     }
-    runs.into_iter()
-        .map(|(a, b)| (a.max(from), b.min(to)))
-        .filter(|(a, b)| b > a)
-        .collect()
+    flush(&mut pending);
 }
 
 /// Copies up what the CPU wrote in `[from, to)` of the twin since asking
@@ -477,16 +499,15 @@ fn sync_run(t: &Twin, from: usize, to: usize, since: u64) -> Option<u64> {
         return None;
     };
     // Of each page, the 4 KiB parts written since (the kernel's unit).
-    let parts = crate::watch::parts_written(&pages.iter().map(|&(p, _)| (p, since)).collect::<Vec<_>>());
+    let parts = crate::watch::parts_written(&pages);
     STATS[4].fetch_add(asking.elapsed().as_micros() as u64, Relaxed);
-    let pages: Vec<usize> = pages.iter().map(|&(p, _)| p).collect();
     let mut copied = 0u64;
-    for (a, b) in copy_runs(&pages, &parts, from, to) {
+    for_each_copy_run(&pages, &parts, from, to, |a, b| {
         // SAFETY: the title's committed private memory and the twin, mapped,
         // at the same offset; `[a, b)` lies in `[t.start, t.end)`.
         unsafe { std::ptr::copy_nonoverlapping(a as *const u8, (t.mapped + (a - t.start)) as *mut u8, b - a) };
         copied += ((b - a) / 4096) as u64;
-    }
+    });
     STATS[1].fetch_add(copied, Relaxed);
     Some(now)
 }
@@ -680,13 +701,19 @@ mod tests {
         let page = crate::watch::PAGE;
         let part = page / 16;
         // Page 2: parts 0, 1 and 15; page 3: part 0 (follows page 2's last).
-        let runs = copy_runs(&[2, 3], &[0b1000_0000_0000_0011, 1], 0, usize::MAX);
-        assert_eq!(runs, vec![(2 * page, 2 * page + 2 * part), (2 * page + 15 * part, 3 * page + part)]);
+        let collect = |pages: &[(usize, u64)], masks: &[u16], from, to| {
+            let mut runs = Vec::new();
+            for_each_copy_run(pages, masks, from, to, |a, b| runs.push((a, b)));
+            runs
+        };
+        // Page 2: parts 0, 1 and 15; page 3: part 0 (follows page 2's last).
+        assert_eq!(collect(&[(2, 0), (3, 0)], &[0b1000_0000_0000_0011, 1], 0, usize::MAX),
+            vec![(2 * page, 2 * page + 2 * part), (2 * page + 15 * part, 3 * page + part)]);
         // Cut to the asked range, and an empty cut left out.
-        let runs = copy_runs(&[2], &[u16::MAX], 2 * page + part / 2, 2 * page + part);
-        assert_eq!(runs, vec![(2 * page + part / 2, 2 * page + part)]);
-        assert!(copy_runs(&[2], &[1], 3 * page, 4 * page).is_empty());
-        assert!(copy_runs(&[2], &[0], 0, usize::MAX).is_empty());
+        assert_eq!(collect(&[(2, 0)], &[u16::MAX], 2 * page + part / 2, 2 * page + part),
+            vec![(2 * page + part / 2, 2 * page + part)]);
+        assert!(collect(&[(2, 0)], &[1], 3 * page, 4 * page).is_empty());
+        assert!(collect(&[(2, 0)], &[0], 0, usize::MAX).is_empty());
     }
 
     #[test]
