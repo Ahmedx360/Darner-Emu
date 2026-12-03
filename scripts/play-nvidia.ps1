@@ -144,6 +144,9 @@ $settings = @{
     # Pack texture allocations into close-fitting holes before opening more 64 MiB blocks.
     # RTX 5050 gameplay logs showed 435-779 MB free but stranded inside partially used texture blocks.
     DARNER_TEX_COMPACT = '1'
+    # Diagnostic only: measure pixel shader invocations and rasterized primitives by pipeline.
+    # Do not compare FPS from this run directly with normal builds.
+    DARNER_CARD_METER_PIXELS = '1'
     # Textures: pool with no blocks made ahead, 24 ms a pass with catch-up, levels not on demand (as play mode, #205)
     DARNER_TEXTURE_POOL = '1'; DARNER_RIPE_BLOCKS = '0'; DARNER_TEXTURE_NO_WAIT = '1'; DARNER_TEXTURE_CATCHUP = '1'
     DARNER_TEXTURE_STAGE_MS = '24'; DARNER_LEVELS_ON_DEMAND = '0'
