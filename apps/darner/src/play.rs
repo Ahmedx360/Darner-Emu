@@ -151,9 +151,6 @@ const SETTINGS: &[(&str, &str)] = &[
     // The title's page-mapping copies kept without Windows views
     ("DARNER_SOFT_VIEWS", "copies"),
     // Textures
-    // Pack new texture allocations into the closest existing free range before opening another 64 MiB block.
-    // The latest RTX 5050 run had 435-779 MB stranded inside partially used texture blocks while textures waited.
-    ("DARNER_TEX_COMPACT", "1"),
     ("DARNER_TEXTURE_POOL", "1"),
     ("DARNER_RIPE_BLOCKS", "0"),
     ("DARNER_TEXTURE_NO_WAIT", "1"),
