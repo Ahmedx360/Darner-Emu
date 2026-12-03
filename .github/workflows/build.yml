@@ -3,6 +3,8 @@ name: Build Darner
 
 on:
   push:
+    branches: [experiment/gpu-hot-shader-profile, experiment/guard-merge-default-on]
+  pull_request:
     branches: [experiment/gpu-hot-shader-profile]
   workflow_dispatch:
 
