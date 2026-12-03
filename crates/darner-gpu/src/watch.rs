@@ -4757,9 +4757,9 @@ fn merge_guards() -> bool {
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("DARNER_GUARD_MERGE").is_some_and(|v| v == "1");
+        let on = std::env::var_os("DARNER_GUARD_MERGE").is_none_or(|v| v != "0");
         if on {
-            tracing::info!("guards of neighbouring blocks of one view go in one change of protection (DARNER_GUARD_MERGE=1)");
+            tracing::info!("guards of neighbouring blocks of one view go in one change of protection (default on; DARNER_GUARD_MERGE=0 disables)");
         }
         on
     })
