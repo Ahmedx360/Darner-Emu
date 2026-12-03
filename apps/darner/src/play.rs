@@ -140,8 +140,8 @@ const SETTINGS: &[(&str, &str)] = &[
     ("DARNER_TEX_PASS_CLAIM", "1"),
     // Bucket queued textures by due frame; after the shared pass budget, later passes skip queue snapshots.
     ("DARNER_DUE_INDEX", "1"),
-    // Split the ahead heap-twin write-watch sweep into 2 MiB pieces to limit address-space lock hold time.
-    ("DARNER_TWIN_AHEAD_PIECE", "1"),
+    // Batch the ahead heap-twin write-watch sweep into 8 MiB pieces: fewer kernel queries on lower-core CPUs.
+    ("DARNER_TWIN_AHEAD_PIECE", "4"),
     ("DARNER_PASSES_HOT", "1"),
     // The layer's threads a frame waits for, above normal priority (foxhound: cutscene worst second 74.8 -> 63.8 ms)
     ("DARNER_HELPER_PRIORITY", "1"),
@@ -238,12 +238,8 @@ const SETTINGS: &[(&str, &str)] = &[
     // title's material heap ran out).
     ("DARNER_HEAP_TWIN", "1"),
     ("DARNER_CBV_ALIGN", "1"),
-    // Temporary profiling build: report the slowest translated GPU pipelines every 600 frames.
-    // This adds timestamp queries at pipeline changes; do not use its FPS as a performance result.
-    ("DARNER_CARD_METER_PIPELINES", "1"),
-    // One diagnostic run: count pixel shader invocations and rasterized primitives per hot pipeline.
-    // This adds pipeline-statistics queries; do not compare its FPS directly with normal builds.
-    ("DARNER_CARD_METER_PIXELS", "1"),
+    // Production benchmark: disable per-list timestamp queries and pipeline-statistics instrumentation.
+    ("DARNER_CARD_METER", "0"),
     ("DARNER_WRITE_SITES", "auto"),
     ("DARNER_ALIAS_SHARE", "1"),
     // The rest of the Scarlett tree's defaults, the build the player played (2026-12-02): split
