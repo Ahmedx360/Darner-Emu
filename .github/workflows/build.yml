@@ -3,7 +3,7 @@ name: Build Darner
 
 on:
   push:
-    branches: [main]
+    branches: [main, experiment/heap-twin-parts-noalloc]
   workflow_dispatch:
 
 permissions:
